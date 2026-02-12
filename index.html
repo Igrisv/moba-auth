@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Contraseña | Mi MOBA</title>
+    <style>
+        :root {
+            --primary: #3ecf8e;
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: var(--card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+        }
+        h2 { color: var(--primary); margin-bottom: 1.5rem; }
+        p { font-size: 0.9rem; color: #aaa; margin-bottom: 1.5rem; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 1rem;
+            border-radius: 6px;
+            border: 1px solid #333;
+            background: #2a2a2a;
+            color: white;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            border: none;
+            border-radius: 6px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+        button:hover {
+            background-color: #36b87d;
+            transform: translateY(-2px);
+        }
+        button:disabled { background-color: #555; cursor: not-allowed; }
+        #message { margin-top: 1rem; font-size: 0.85rem; min-height: 1.2rem; }
+        .success { color: var(--primary); }
+        .error { color: #ff6b6b; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Nueva Contraseña</h2>
+        <p>Ingresa tu nueva clave para acceder a tu cuenta del juego.</p>
+        
+        <input type="password" id="new-password" placeholder="Nueva contraseña (min. 6 caracteres)">
+        <button id="submit-btn">Actualizar Contraseña</button>
+        
+        <div id="message"></div>
+    </div>
+
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+        // CONFIGURACIÓN (REEMPLAZA ESTO)
+        const supabaseUrl = 'https://ovflndetbsqqatfzsduk.supabase.co'
+        const supabaseKey = 'sb_publishable_hdYyB2tLmLkysZbwchtXDA_N6_Zgxht' 
+        
+        const supabase = createClient(supabaseUrl, supabaseKey)
+
+        const passwordInput = document.getElementById('new-password');
+        const submitBtn = document.getElementById('submit-btn');
+        const messageDiv = document.getElementById('message');
+
+        submitBtn.onclick = async () => {
+            const password = passwordInput.value;
+
+            if (password.length < 6) {
+                showMessage("La contraseña debe tener al menos 6 caracteres", "error");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            showMessage("Procesando...", "");
+
+            // Supabase detecta automáticamente el token de la URL (en el hash #)
+            const { data, error } = await supabase.auth.updateUser({
+                password: password
+            });
+
+            if (error) {
+                showMessage("Error: " + error.message, "error");
+                submitBtn.disabled = false;
+            } else {
+                showMessage("¡Contraseña actualizada! Ya puedes cerrar esta pestaña y entrar al juego.", "success");
+                passwordInput.style.display = "none";
+                submitBtn.style.display = "none";
+            }
+        };
+
+        function showMessage(text, type) {
+            messageDiv.innerText = text;
+            messageDiv.className = type;
+        }
+    </script>
+</body>
+</html>
