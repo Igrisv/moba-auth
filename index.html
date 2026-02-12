@@ -3,121 +3,403 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recuperar Contraseña | Mi MOBA</title>
+    <title>Actualizar Contraseña | Mi MOBA</title>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         :root {
             --primary: #3ecf8e;
-            --bg: #121212;
-            --card: #1e1e1e;
+            --primary-hover: #36b87d;
+            --bg: #0a0a0a;
+            --card: #161616;
             --text: #ffffff;
+            --text-muted: #888;
+            --error: #ff4d4d;
+            --success: #3ecf8e;
+            --border: #333;
         }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
             background-color: var(--bg);
+            background-image: radial-gradient(circle at center, #1a1a1a 0%, #0a0a0a 100%);
             color: var(--text);
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
+            min-height: 100vh;
+            padding: 20px;
         }
+
         .container {
             background-color: var(--card);
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 15px rgba(62, 207, 142, 0.05);
             width: 100%;
-            max-width: 350px;
+            max-width: 420px;
             text-align: center;
+            border: 1px solid #222;
         }
-        h2 { color: var(--primary); margin-bottom: 1.5rem; }
-        p { font-size: 0.9rem; color: #aaa; margin-bottom: 1.5rem; }
+
+        .logo-area {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        h2 { 
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle { 
+            font-size: 0.95rem; 
+            color: var(--text-muted); 
+            margin-bottom: 2rem; 
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+            text-align: left;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
         input {
             width: 100%;
-            padding: 12px;
-            margin-bottom: 1rem;
-            border-radius: 6px;
-            border: 1px solid #333;
-            background: #2a2a2a;
+            padding: 12px 45px 12px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #1f1f1f;
             color: white;
-            box-sizing: border-box;
+            font-size: 1rem;
+            transition: all 0.2s ease;
         }
-        button {
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(62, 207, 142, 0.2);
+            background: #252525;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 0;
+            width: auto;
+        }
+
+        .toggle-password:hover {
+            color: var(--text);
+        }
+
+        /* Requisitos de contraseña */
+        .requirements {
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 6px;
+        }
+
+        .req-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+        }
+
+        .req-item.valid {
+            color: var(--success);
+        }
+
+        .req-item i, .req-item svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        button#submit-btn {
             width: 100%;
-            padding: 12px;
+            padding: 14px;
+            margin-top: 1rem;
             background-color: var(--primary);
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             color: #000;
-            font-weight: bold;
+            font-size: 1rem;
+            font-weight: 700;
             cursor: pointer;
-            transition: transform 0.2s, background 0.2s;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
         }
-        button:hover {
-            background-color: #36b87d;
+
+        button#submit-btn:hover:not(:disabled) {
+            background-color: var(--primary-hover);
             transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(62, 207, 142, 0.3);
         }
-        button:disabled { background-color: #555; cursor: not-allowed; }
-        #message { margin-top: 1rem; font-size: 0.85rem; min-height: 1.2rem; }
-        .success { color: var(--primary); }
-        .error { color: #ff6b6b; }
+
+        button#submit-btn:disabled {
+            background-color: #333;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        #message { 
+            margin-top: 1.5rem; 
+            font-size: 0.9rem; 
+            padding: 10px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .message-visible { display: block !important; }
+        .success-bg { background: rgba(62, 207, 142, 0.1); color: var(--success); border: 1px solid rgba(62, 207, 142, 0.2); }
+        .error-bg { background: rgba(255, 77, 77, 0.1); color: var(--error); border: 1px solid rgba(255, 77, 77, 0.2); }
+
+        .success-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--success);
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h2>Nueva Contraseña</h2>
-        <p>Ingresa tu nueva clave para acceder a tu cuenta del juego.</p>
-        
-        <input type="password" id="new-password" placeholder="Nueva contraseña (min. 6 caracteres)">
-        <button id="submit-btn">Actualizar Contraseña</button>
-        
-        <div id="message"></div>
+    <div class="container" id="main-card">
+        <div class="form-content" id="form-content">
+            <div class="logo-area">
+                <i data-lucide="shield-check" size="48"></i>
+            </div>
+            <h2>Nueva Contraseña</h2>
+            <p class="subtitle">Asegura tu cuenta con una clave robusta.</p>
+            
+            <div class="form-group">
+                <label for="new-password">Contraseña</label>
+                <div class="input-wrapper">
+                    <input type="password" id="new-password" placeholder="Ingresa tu nueva clave" autocomplete="new-password">
+                    <button type="button" class="toggle-password" data-target="new-password">
+                        <i data-lucide="eye"></i>
+                    </button>
+                </div>
+                
+                <div class="requirements">
+                    <div class="req-item" id="req-length">
+                        <i data-lucide="circle-dashed"></i> 8+ caracteres
+                    </div>
+                    <div class="req-item" id="req-number">
+                        <i data-lucide="circle-dashed"></i> Un número
+                    </div>
+                    <div class="req-item" id="req-match">
+                        <i data-lucide="circle-dashed"></i> Coinciden
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm-password">Confirmar Contraseña</label>
+                <div class="input-wrapper">
+                    <input type="password" id="confirm-password" placeholder="Repite la clave" autocomplete="new-password">
+                    <button type="button" class="toggle-password" data-target="confirm-password">
+                        <i data-lucide="eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button id="submit-btn" disabled>
+                Actualizar Contraseña
+            </button>
+            
+            <div id="message"></div>
+        </div>
+
+        <div class="success-state" id="success-state">
+            <div class="success-icon">
+                <i data-lucide="check" size="32"></i>
+            </div>
+            <h2>¡Todo listo!</h2>
+            <p class="subtitle">Tu contraseña ha sido actualizada correctamente. Ya puedes volver a la batalla.</p>
+            <button id="close-btn" style="background: #222; color: white; border: 1px solid #444; width: 100%; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                Abrir el juego
+            </button>
+        </div>
     </div>
 
     <script type="module">
         import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
 
-        // CONFIGURACIÓN (REEMPLAZA ESTO)
         const supabaseUrl = 'https://ovflndetbsqqatfzsduk.supabase.co'
         const supabaseKey = 'sb_publishable_hdYyB2tLmLkysZbwchtXDA_N6_Zgxht' 
         
         const supabase = createClient(supabaseUrl, supabaseKey)
 
         const passwordInput = document.getElementById('new-password');
+        const confirmInput = document.getElementById('confirm-password');
         const submitBtn = document.getElementById('submit-btn');
         const messageDiv = document.getElementById('message');
+        const formContent = document.getElementById('form-content');
+        const successState = document.getElementById('success-state');
 
+        // Initialize icons
+        lucide.createIcons();
+
+        // Toggle visibility logic
+        document.querySelectorAll('.toggle-password').forEach(button => {
+            button.onclick = (e) => {
+                e.preventDefault();
+                const targetId = button.getAttribute('data-target');
+                const targetInput = document.getElementById(targetId);
+                const icon = button.querySelector('i, svg');
+
+                if (targetInput.type === 'password') {
+                    targetInput.type = 'text';
+                    icon.setAttribute('data-lucide', 'eye-off');
+                } else {
+                    targetInput.type = 'password';
+                    icon.setAttribute('data-lucide', 'eye');
+                }
+                lucide.createIcons();
+            };
+        });
+
+        // Dynamic validation
+        const validate = () => {
+            const pass = passwordInput.value;
+            const conf = confirmInput.value;
+
+            const hasLength = pass.length >= 8;
+            const hasNumber = /\d/.test(pass);
+            const matches = pass === conf && pass.length > 0;
+
+            updateReq('req-length', hasLength);
+            updateReq('req-number', hasNumber);
+            updateReq('req-match', matches);
+
+            submitBtn.disabled = !(hasLength && hasNumber && matches);
+        };
+
+        function updateReq(id, isValid) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            
+            // Look for either the original <i> or the rendered <svg>
+            const icon = el.querySelector('i, svg');
+            if (!icon) return;
+
+            if (isValid) {
+                el.classList.add('valid');
+                icon.setAttribute('data-lucide', 'check-circle-2');
+            } else {
+                el.classList.remove('valid');
+                icon.setAttribute('data-lucide', 'circle-dashed');
+            }
+            lucide.createIcons();
+        }
+
+        passwordInput.oninput = validate;
+        confirmInput.oninput = validate;
+
+        // Form submission
         submitBtn.onclick = async () => {
             const password = passwordInput.value;
 
-            if (password.length < 6) {
-                showMessage("La contraseña debe tener al menos 6 caracteres", "error");
-                return;
-            }
-
             submitBtn.disabled = true;
-            showMessage("Procesando...", "");
+            submitBtn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> Procesando...';
+            lucide.createIcons();
+            
+            showMessage("", "");
 
-            // Supabase detecta automáticamente el token de la URL (en el hash #)
-            const { data, error } = await supabase.auth.updateUser({
-                password: password
-            });
+            try {
+                const { data, error } = await supabase.auth.updateUser({
+                    password: password
+                });
 
-            if (error) {
+                if (error) throw error;
+
+                formContent.style.display = "none";
+                successState.style.display = "flex";
+
+            } catch (error) {
                 showMessage("Error: " + error.message, "error");
                 submitBtn.disabled = false;
-            } else {
-                showMessage("¡Contraseña actualizada! Ya puedes cerrar esta pestaña y entrar al juego.", "success");
-                passwordInput.style.display = "none";
-                submitBtn.style.display = "none";
+                submitBtn.innerText = "Actualizar Contraseña";
+                lucide.createIcons();
             }
         };
 
         function showMessage(text, type) {
+            if (!text) {
+                messageDiv.className = "";
+                messageDiv.classList.remove('message-visible');
+                return;
+            }
             messageDiv.innerText = text;
-            messageDiv.className = type;
+            messageDiv.className = type === 'error' ? 'error-bg message-visible' : 'success-bg message-visible';
         }
+
+        document.getElementById('close-btn').onclick = () => {
+            alert("Redirigiendo al launcher del juego...");
+        };
     </script>
 </body>
 </html>
